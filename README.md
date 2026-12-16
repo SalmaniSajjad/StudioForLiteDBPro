@@ -2,6 +2,9 @@
 
 A WPF desktop application for browsing and editing LiteDB database files, with a command editor that runs LiteDB's native SQL-like syntax.
 
+   ![A preview of the application](docs/images/screenshot.png)
+
+
 ## Features
 - Open a LiteDB file with an optional password or in read-only mode; browse collections and documents.
 - Page through every document in a collection and filter by field name or value across the full collection.
