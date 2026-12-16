@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets\StudioForLitDBPro.ico</ApplicationIcon>
+    <AssemblyName>StudioForLiteDBPro</AssemblyName>
+    <RootNamespace>StudioForLiteDBPro</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LiteDBStudio.Core\StudioForLiteDBPro.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\StudioForLitDBPro.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="MainWindow.*.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+  </ItemGroup>
+</Project>

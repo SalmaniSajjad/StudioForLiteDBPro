@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LiteDBStudio.Core/StudioForLiteDBPro.Core.csproj" />
+  <Project Path="LiteDBStudio.Tests/StudioForLiteDBPro.Tests.csproj" />
+  <Project Path="StudioForLiteDBPro/StudioForLiteDBPro.csproj" />
+</Solution>

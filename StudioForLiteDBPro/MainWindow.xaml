@@ -1,0 +1,331 @@
+<Window x:Class="StudioForLiteDBPro.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:StudioForLiteDBPro" Title="Studio for LiteDB Pro" Icon="/Assets/StudioForLitDBPro.png" Height="880" Width="1440" MinHeight="680" MinWidth="1080" WindowStartupLocation="CenterScreen" Background="{DynamicResource AppBackground}" Foreground="{DynamicResource PrimaryText}">
+    <Window.Resources>
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="{DynamicResource ControlSurface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource Selection}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource Divider}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource ControlSurface}"/><Setter Property="Opacity" Value="0.55"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="7"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}"/>
+        </Style>
+        <Style TargetType="GridSplitter">
+            <Setter Property="Background" Value="{DynamicResource Divider}"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Menu -->
+        <Menu DockPanel.Dock="Top" Foreground="{DynamicResource PrimaryText}" Background="{DynamicResource Surface}" FontSize="13" Padding="6,3">
+            <MenuItem Header="_File">
+                <MenuItem Header="Open Database…" InputGestureText="Ctrl+O" Click="Open_Click"/>
+                <MenuItem x:Name="CloseMenuItem" Header="Close Database" Click="Close_Click"/>
+                <Separator Style="{StaticResource MenuSeparatorStyle}"/>
+                <MenuItem x:Name="BackupMenuItem" Header="Create Backup" Click="Backup_Click"/>
+                <Separator Style="{StaticResource MenuSeparatorStyle}"/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem x:Name="EditMenu" Header="_Edit">
+                <MenuItem Header="New Document" InputGestureText="Ctrl+N" Click="NewDocument_Click"/>
+                <MenuItem Header="Save / Insert" InputGestureText="Ctrl+S" Click="SaveDocument_Click"/>
+                <MenuItem Header="Delete Document" Click="DeleteDocument_Click"/>
+                <Separator Style="{StaticResource MenuSeparatorStyle}"/>
+                <MenuItem Header="Add Field" Click="AddField_Click"/>
+                <MenuItem Header="Remove Field" Click="RemoveField_Click"/>
+            </MenuItem>
+            <MenuItem x:Name="DatabaseMenu" Header="_Database">
+                <MenuItem Header="Refresh" InputGestureText="F5" Click="Refresh_Click"/>
+                <MenuItem x:Name="NewCollectionMenuItem" Header="New Collection" Click="NewCollection_Click"/>
+                <MenuItem x:Name="DropCollectionMenuItem" Header="Drop Selected Collection" Click="DropCollection_Click"/>
+            </MenuItem>
+            <MenuItem x:Name="TransactionMenu" Header="_Transaction">
+                <MenuItem Header="Begin Transaction" Click="BeginTx_Click"/>
+                <MenuItem Header="Commit" Click="CommitTx_Click"/>
+                <MenuItem Header="Rollback" Click="RollbackTx_Click"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem x:Name="DarkThemeMenuItem" Header="Dark theme" IsCheckable="True" Click="DarkTheme_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="LiteDB Command Help" Click="SqlHelp_Click"/>
+                <MenuItem Header="About" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Toolbar -->
+        <Border DockPanel.Dock="Top" Padding="8,5" Background="{DynamicResource Surface}">
+            <StackPanel Orientation="Horizontal">
+                <Button Click="Open_Click" ToolTip="Open Database (Ctrl+O)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#D97706" Text="&#xE8B7;"/>
+                        <TextBlock Text="Open Database"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="CloseButton" Click="Close_Click" ToolTip="Close the current database">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#94A3B8" Text="&#xE8BB;"/>
+                        <TextBlock Text="Close Database"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="RefreshButton" Click="Refresh_Click" ToolTip="Refresh collections and documents (F5)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#3B82F6" Text="&#xE72C;"/>
+                        <TextBlock Text="Refresh"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BackupButton" Click="Backup_Click" ToolTip="Create a timestamped backup copy">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#14B8A6" Text="&#xE74E;"/>
+                        <TextBlock Text="Backup"/>
+                    </StackPanel>
+                </Button>
+                <Separator Margin="8,4" Width="1"/>
+                <Border x:Name="TxBadge" CornerRadius="10" Padding="10,4" VerticalAlignment="Center" Margin="4" ToolTip="Transaction state. Begin a transaction to group changes; Commit applies them, Rollback discards them.">
+                    <TextBlock x:Name="TxText" Text="No active transaction" Foreground="#E2E8F0" FontSize="12"/>
+                </Border>
+                <Button x:Name="BeginTxBtn" Click="BeginTx_Click" ToolTip="Begin Transaction — subsequent changes will not be permanent until Commit">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#3B82F6" Text="&#xE718;"/>
+                        <TextBlock Text="Begin"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="CommitTxBtn" Click="CommitTx_Click" IsEnabled="False" ToolTip="Commit — permanently apply all changes in the current transaction">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#22C55E" Text="&#xE73E;"/>
+                        <TextBlock Text="Commit"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="RollbackTxBtn" Click="RollbackTx_Click" IsEnabled="False" ToolTip="Rollback — discard all changes made in the current transaction">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Foreground="#FB923C" Text="&#xE72B;"/>
+                        <TextBlock Text="Rollback"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Name="FileLabel" Text="No database open" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" Margin="15,0" FontSize="13"/>
+            </StackPanel>
+        </Border>
+
+        <StatusBar DockPanel.Dock="Bottom" Background="{DynamicResource Surface}" Foreground="{DynamicResource PrimaryText}">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="TxStatusText" Text=""/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <TabControl Margin="8" Background="{DynamicResource AppBackground}" Foreground="{DynamicResource PrimaryText}">
+            <TabItem x:Name="BrowseTab" Header="  Browse &amp; Edit  ">
+                <Grid Margin="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="TreeCol" Width="280" MinWidth="150"/>
+                        <ColumnDefinition Width="3"/>
+                        <ColumnDefinition Width="*" MinWidth="260"/>
+                        <ColumnDefinition Width="3"/>
+                        <ColumnDefinition x:Name="EditorCol" Width="460" MinWidth="280"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Tree -->
+                    <Border Grid.Column="0" Background="{DynamicResource Surface}" CornerRadius="8" Padding="6">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="4">
+                                <TextBlock Text="DATABASE EXPLORER" FontWeight="Bold" Foreground="{DynamicResource HeadingText}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6">
+                                    <Button x:Name="NewCollectionButton" Click="NewCollection_Click" ToolTip="Create a new collection">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#16A34A" Text="&#xE710;"/>
+                                            <TextBlock Text="New Collection"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="DropCollectionButton" Click="DropCollection_Click" ToolTip="Drop the selected collection and all its documents">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#DC2626" Text="&#xE74D;"/>
+                                            <TextBlock Text="Drop"/>
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                            <TreeView x:Name="DbTree" SelectedItemChanged="DbTree_SelectedItemChanged" BorderThickness="0" FontFamily="Segoe UI" FontSize="13">
+                                <TreeView.Resources>
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#2563EB"/>
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#2563EB"/>
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White"/>
+                                </TreeView.Resources>
+                            </TreeView>
+                        </DockPanel>
+                    </Border>
+                    <GridSplitter Grid.Column="1" ResizeDirection="Columns" ShowsPreview="True" ToolTip="Drag to resize the explorer panel"/>
+                    <!-- Documents (scrollable) -->
+                    <Border Grid.Column="2" Background="{DynamicResource Surface}" CornerRadius="8" Padding="6">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="4">
+                                <TextBlock x:Name="DocsTitle" Text="Documents" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource HeadingText}"/>
+                                <WrapPanel>
+                                    <Button Click="RefreshDocs_Click" ToolTip="Reload documents (F5)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#3B82F6" Text="&#xE72C;"/>
+                                            <TextBlock Text="Refresh"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="DeleteDocumentButton" Click="DeleteDocument_Click" ToolTip="Delete the selected document">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#DC2626" Text="&#xE74D;"/>
+                                            <TextBlock Text="Delete"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="10,0,2,0"/>
+                                    <TextBox x:Name="DocsFilterBox" Width="210" KeyDown="DocsFilterBox_KeyDown" ToolTip="Search field names and values across the entire collection"/>
+                                    <Button Click="ApplyDocsFilter_Click" ToolTip="Apply the filter to all documents">Apply</Button>
+                                    <Button Click="ClearDocsFilter_Click" ToolTip="Clear the document filter">Clear</Button>
+                                </WrapPanel>
+                            </StackPanel>
+                            <WrapPanel DockPanel.Dock="Bottom" Margin="4,4,4,0">
+                                <Button x:Name="PreviousPageButton" Click="PreviousPage_Click" ToolTip="Show the previous 1000 documents">Previous</Button>
+                                <TextBlock x:Name="PageLabel" Text="Page 0 of 0" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource PrimaryText}"/>
+                                <Button x:Name="NextPageButton" Click="NextPage_Click" ToolTip="Show the next 1000 documents">Next</Button>
+                                <TextBlock x:Name="CountLabel" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource MutedText}"/>
+                            </WrapPanel>
+                            <DataGrid x:Name="DocumentsGrid" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionChanged="DocumentsGrid_SelectionChanged" HeadersVisibility="Column" RowHeaderWidth="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource DocumentSelection}"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="Foreground" Value="{DynamicResource PrimaryText}"/>
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource DocumentSelection}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource DocumentSelectionText}"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.CellStyle>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                    <GridSplitter Grid.Column="3" ResizeDirection="Columns" ShowsPreview="True" ToolTip="Drag to resize the editor panel"/>
+                    <!-- Editor -->
+                    <Border Grid.Column="4" Background="{DynamicResource Surface}" CornerRadius="8" Padding="6">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="4">
+                                <TextBlock x:Name="EditorTitle" Text="Document Editor" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource HeadingText}"/>
+                                <TextBlock Text="One row = one field. Nested documents/arrays are not edited in this grid." TextWrapping="Wrap" Foreground="{DynamicResource MutedText}" Margin="0,3"/>
+                                <WrapPanel>
+                                    <Button x:Name="NewDocumentButton" Click="NewDocument_Click" ToolTip="Start a new document (Ctrl+N)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#16A34A" Text="&#xE710;"/>
+                                            <TextBlock Text="New"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="AddFieldButton" Click="AddField_Click" ToolTip="Add a field row">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#16A34A" Text="&#xE748;"/>
+                                            <TextBlock Text="Add Field"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="RemoveFieldButton" Click="RemoveField_Click" ToolTip="Remove the selected field row">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#DC2626" Text="&#xE74D;"/>
+                                            <TextBlock Text="Remove Field"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="SaveDocumentButton" Click="SaveDocument_Click" ToolTip="Save changes / Insert new document (Ctrl+S)">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Style="{StaticResource Icon}" Foreground="#14B8A6" Text="&#xE74E;"/>
+                                            <TextBlock Text="Save / Insert"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Text="The _id field of an existing document is locked. Saving updates that document." TextWrapping="Wrap" Foreground="{DynamicResource MutedText}" Margin="6"/>
+                            <DataGrid x:Name="FieldsGrid" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" BeginningEdit="FieldsGrid_BeginningEdit" SizeChanged="FieldsGrid_SizeChanged" HeadersVisibility="Column" RowHeaderWidth="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Field Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="Auto" MinWidth="80" MaxWidth="110"/>
+                                    <DataGridComboBoxColumn Header="Type" SelectedItemBinding="{Binding Type, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Source={x:Static local:MainWindow.BsonTypes}}" Width="Auto" MinWidth="75" MaxWidth="95"/>
+                                    <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem x:Name="SqlTab" Header="  LiteDB Commands  ">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="150"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="LiteDB commands and studio shortcuts" FontSize="18" FontWeight="Bold" Margin="4" Foreground="{DynamicResource HeadingText}"/>
+                    <TextBox x:Name="SqlInput" Grid.Row="1" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Text="SELECT $ FROM Customers LIMIT 100;"/>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal">
+                        <Button Click="RunSql_Click" ToolTip="Run the command (F5)">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Foreground="#16A34A" Text="&#xE71A;"/>
+                                <TextBlock Text="Run"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="SqlHelp_Click" ToolTip="Show examples and syntax help">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Foreground="#64748B" Text="&#xE946;"/>
+                                <TextBlock Text="Help"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="ClearSql_Click" ToolTip="Clear editor and output">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Foreground="#EA580C" Text="&#xE75C;"/>
+                                <TextBlock Text="Clear"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Grid Grid.Row="3">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                            <DataGrid x:Name="SqlResultsGrid" AutoGenerateColumns="True" IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                        </ScrollViewer>
+                        <TextBox x:Name="SqlOutput" Grid.Row="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"/>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
