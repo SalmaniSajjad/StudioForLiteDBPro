@@ -65,6 +65,7 @@ public partial class MainWindow
     private void UpdateTxUi()
     {
         var active = _db.IsOpen && _db.IsInTransaction;
+        ReadOnlyMenuItem.IsEnabled = _db.IsOpen && !active;
         TxText.Text = active ? "● Transaction active — Commit / Rollback" : "No active transaction";
         TxBadge.Background = (Brush)new BrushConverter().ConvertFromString(active ? "#B45309" : "#334155")!;
         CommitTxBtn.IsEnabled = active;

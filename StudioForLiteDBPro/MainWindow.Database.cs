@@ -48,7 +48,6 @@ public partial class MainWindow
             {
                 _selectedCollection = null;
                 ResetDocumentBrowseState();
-                FileLabel.Text = Path.GetFileName(path) + (_db.IsReadOnly ? " (read-only)" : "");
                 StatusText.Text = _db.IsReadOnly ? "Database opened read-only." : "Database opened.";
                 UpdateDatabaseUi();
                 RefreshAll();
@@ -76,7 +75,6 @@ public partial class MainWindow
     {
         _db.Close();
         _selectedCollection = null;
-        FileLabel.Text = "No database open";
         DbTree.Items.Clear();
         DocumentsGrid.ItemsSource = null;
         DocumentsGrid.Columns.Clear();
@@ -91,7 +89,38 @@ public partial class MainWindow
 
     private void Exit_Click(object sender, RoutedEventArgs e) => Close();
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshAll();
+    private void ReadOnly_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _db.SetReadOnly(!_db.IsReadOnly);
+            StatusText.Text = _db.IsReadOnly ? "Database is read-only." : "Database is writable.";
+        }
+        catch (Exception ex)
+        {
+            if (!_db.IsOpen) Close_Click(sender, e);
+            ShowError(ex);
+        }
+        finally
+        {
+            UpdateDatabaseUi();
+            UpdateTxUi();
+        }
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _db.RefreshReadOnlyConnection();
+            RefreshAll();
+        }
+        catch (Exception ex)
+        {
+            if (!_db.IsOpen) Close_Click(sender, e);
+            ShowError(ex);
+        }
+    }
 
     private void RefreshAll()
     {
@@ -99,7 +128,6 @@ public partial class MainWindow
 
         try
         {
-            DbTree.Items.Clear();
             var collections = _db.GetCollections();
             var root = CreateTreeItem(
                 CreateNodeHeader("\uE8AE", Path.GetFileName(_db.FilePath ?? "Database")),
@@ -110,6 +138,7 @@ public partial class MainWindow
                 root.Items.Add(CreateCollectionTree(collection));
             }
 
+            DbTree.Items.Clear();
             DbTree.Items.Add(root);
             if (_selectedCollection != null && collections.Contains(_selectedCollection))
                 ExpandCollection(root, _selectedCollection);
@@ -289,6 +318,13 @@ public partial class MainWindow
     {
         var open = _db.IsOpen;
         var canEdit = open && !_db.IsReadOnly;
+        FileLabel.Text = open
+            ? Path.GetFileName(_db.FilePath) + (_db.IsReadOnly ? " (read-only)" : "")
+            : "No database open";
+        ReadOnlyMenuItem.IsChecked = _db.IsReadOnly;
+        ReadOnlyIcon.Text = _db.IsReadOnly ? "\uE785" : "\uE72E";
+        ReadOnlyAction.Text = _db.IsReadOnly ? "Make read/write" : "Make read-only";
+        ReadOnlyButton.ToolTip = _db.IsReadOnly ? "Switch to read/write mode" : "Switch to read-only mode";
         DatabaseMenu.IsEnabled = open;
         EditMenu.IsEnabled = canEdit;
         TransactionMenu.IsEnabled = canEdit;

@@ -100,6 +100,20 @@ try
     backupFile = db.Backup();
     if (!db.IsReadOnly || db.GetDocuments("Protected").Count != 1 || !File.Exists(backupFile))
         throw new Exception("Backup did not preserve encrypted read-only connection.");
+    db.SetReadOnly(false);
+    if (db.IsReadOnly || !db.CreateCollection("Added"))
+        throw new Exception("Switching to writable mode failed.");
+    db.BeginTransaction();
+    try { db.SetReadOnly(true); throw new Exception("Mode changed during a transaction."); }
+    catch (InvalidOperationException ex) when (ex.Message.Contains("transaction")) { }
+    if (!db.IsInTransaction || db.IsReadOnly) throw new Exception("Mode switch interrupted transaction.");
+    db.RollbackTransaction();
+    db.SetReadOnly(true);
+    db.RefreshReadOnlyConnection();
+    if (!db.IsReadOnly || !db.GetCollections().Contains("Added"))
+        throw new Exception("Read-only refresh lost the new collection.");
+    try { db.DropCollection("Added"); throw new Exception("Read-only drop succeeded."); }
+    catch (InvalidOperationException ex) when (ex.Message.Contains("read-only")) { }
     db.Close();
 
     try { db.Open(encryptedFile, password: "wrong password"); throw new Exception("Incorrect password was accepted."); }

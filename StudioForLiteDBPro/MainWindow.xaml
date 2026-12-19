@@ -63,6 +63,7 @@
             </MenuItem>
             <MenuItem x:Name="DatabaseMenu" Header="_Database">
                 <MenuItem Header="Refresh" InputGestureText="F5" Click="Refresh_Click"/>
+                <MenuItem x:Name="ReadOnlyMenuItem" Header="Read-only mode" IsCheckable="True" Click="ReadOnly_Click"/>
                 <MenuItem x:Name="NewCollectionMenuItem" Header="New Collection" Click="NewCollection_Click"/>
                 <MenuItem x:Name="DropCollectionMenuItem" Header="Drop Selected Collection" Click="DropCollection_Click"/>
             </MenuItem>
@@ -82,7 +83,7 @@
 
         <!-- Toolbar -->
         <Border DockPanel.Dock="Top" Padding="8,5" Background="{DynamicResource Surface}">
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel Orientation="Horizontal">
                 <Button Click="Open_Click" ToolTip="Open Database (Ctrl+O)">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icon}" Foreground="#D97706" Text="&#xE8B7;"/>
@@ -93,6 +94,13 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icon}" Foreground="#94A3B8" Text="&#xE8BB;"/>
                         <TextBlock Text="Close Database"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ReadOnlyButton" Click="ReadOnly_Click"
+                        IsEnabled="{Binding ElementName=ReadOnlyMenuItem, Path=IsEnabled}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Name="ReadOnlyIcon" Style="{StaticResource Icon}" Foreground="{DynamicResource ReadOnlyAccent}"/>
+                        <TextBlock x:Name="ReadOnlyAction"/>
                     </StackPanel>
                 </Button>
                 <Button x:Name="RefreshButton" Click="Refresh_Click" ToolTip="Refresh collections and documents (F5)">
@@ -130,7 +138,7 @@
                     </StackPanel>
                 </Button>
                 <TextBlock x:Name="FileLabel" Text="No database open" Foreground="{DynamicResource PrimaryText}" VerticalAlignment="Center" Margin="15,0" FontSize="13"/>
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <StatusBar DockPanel.Dock="Bottom" Background="{DynamicResource Surface}" Foreground="{DynamicResource PrimaryText}">
@@ -190,7 +198,7 @@
                             <StackPanel DockPanel.Dock="Top" Margin="4">
                                 <TextBlock x:Name="DocsTitle" Text="Documents" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource HeadingText}"/>
                                 <WrapPanel>
-                                    <Button Click="RefreshDocs_Click" ToolTip="Reload documents (F5)">
+                                    <Button Click="Refresh_Click" ToolTip="Refresh collections and documents (F5)">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Style="{StaticResource Icon}" Foreground="#3B82F6" Text="&#xE72C;"/>
                                             <TextBlock Text="Refresh"/>

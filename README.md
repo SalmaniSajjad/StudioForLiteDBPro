@@ -7,6 +7,8 @@ A WPF desktop application for browsing and editing LiteDB database files, with a
 
 ## Features
 - Open a LiteDB file with an optional password or in read-only mode; browse collections and documents.
+- Use **Make read-only** or **Make read/write** on the toolbar, or toggle **Database > Read-only mode**. Commit or roll back any active transaction first.
+- Use either **Refresh** button or **F5** in Browse to reload all collections and the current document page.
 - Press **Ctrl+C** to copy the current cell in the document list or editor. When editing text, selected text takes precedence.
 - Page through every document in a collection and filter by field name or value across the full collection.
 - Insert, edit, and delete documents through the graphical interface.

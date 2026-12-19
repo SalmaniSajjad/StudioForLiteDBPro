@@ -45,6 +45,43 @@ public sealed class DatabaseService : IDisposable
         }
     }
 
+    public void SetReadOnly(bool readOnly)
+    {
+        lock (_gate)
+        {
+            var previous = _connection ?? throw new InvalidOperationException("No database is open.");
+            if (readOnly == IsReadOnly) return;
+            if (IsInTransaction)
+                throw new InvalidOperationException("Commit or roll back the transaction before switching modes.");
+
+            try
+            {
+                Open(previous.Filename, readOnly, previous.Password);
+            }
+            catch (Exception switchError)
+            {
+                try
+                {
+                    Open(previous.Filename, previous.ReadOnly, previous.Password);
+                }
+                catch (Exception restoreError)
+                {
+                    throw new AggregateException("Could not switch modes or restore the previous connection.", switchError, restoreError);
+                }
+                throw;
+            }
+        }
+    }
+
+    public void RefreshReadOnlyConnection()
+    {
+        lock (_gate)
+        {
+            if (_connection is { ReadOnly: true } connection)
+                Open(connection.Filename, true, connection.Password);
+        }
+    }
+
     public void Close()
     {
         lock (_gate) CloseLocked();

@@ -43,7 +43,7 @@ public partial class MainWindow : Window
             if (_db.IsOpen)
             {
                 if (SqlTab.IsSelected) RunSql();
-                else RefreshAll();
+                else Refresh_Click(sender, e);
             }
             e.Handled = true;
             return;
