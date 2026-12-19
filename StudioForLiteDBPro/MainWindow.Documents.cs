@@ -15,7 +15,24 @@ public partial class MainWindow
 
     // Document list
 
-    private void RefreshDocs_Click(object sender, RoutedEventArgs e) => RefreshDocuments();
+    private static void CopyDocumentCell(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (e.Command != ApplicationCommands.Copy || Keyboard.FocusedElement is TextBox { SelectionLength: > 0 })
+            return;
+
+        var cell = ((DataGrid)sender).CurrentCell;
+        if (!cell.IsValid) return;
+        e.Handled = true;
+        var value = cell.Column.OnCopyingCellClipboardContent(cell.Item)?.ToString() ?? "";
+        try
+        {
+            Clipboard.SetText(value);
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            ShowError(ex);
+        }
+    }
 
     private void DocsFilterBox_KeyDown(object sender, KeyEventArgs e)
     {

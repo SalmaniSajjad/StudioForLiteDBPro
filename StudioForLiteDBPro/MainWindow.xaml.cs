@@ -26,6 +26,8 @@ public partial class MainWindow : Window
         InitializeComponent();
         _sql = new SqlLikeEngine(_db);
         FieldsGrid.ItemsSource = _fields;
+        CommandManager.AddPreviewExecutedHandler(FieldsGrid, CopyDocumentCell);
+        CommandManager.AddPreviewExecutedHandler(DocumentsGrid, CopyDocumentCell);
         UpdateDatabaseUi();
         DarkThemeMenuItem.IsChecked = ThemePreferences.LoadDarkTheme();
         ApplyTheme(DarkThemeMenuItem.IsChecked);
